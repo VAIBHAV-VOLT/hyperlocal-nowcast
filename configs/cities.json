@@ -1,0 +1,20 @@
+{
+  "jaipur": {
+    "city_id": "jaipur",
+    "name": "Jaipur",
+    "state": "Rajasthan",
+    "country": "India",
+    "center": [
+      26.9124,
+      75.7873
+    ],
+    "bbox": [
+      75.68,
+      26.75,
+      75.92,
+      27.05
+    ],
+    "h3_resolution": 8,
+    "active": true
+  }
+}
