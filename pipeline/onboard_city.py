@@ -8,12 +8,13 @@ import pandas as pd
 
 def build_h3_grid(bbox, resolution: int = 8) -> pd.DataFrame:
     min_lon, min_lat, max_lon, max_lat = bbox
-    poly = h3.Polygon([
+    outer_ring = [
         (min_lat, min_lon),
         (min_lat, max_lon),
         (max_lat, max_lon),
         (max_lat, min_lon),
-    ])
+    ]
+    poly = h3.LatLngPoly(outer_ring)
     cells = sorted(h3.polygon_to_cells(poly, res=resolution))
     rows = []
     for cell in cells:
