@@ -229,7 +229,7 @@ def generate_city_nowcast(city_id: str, city_cfg: dict, horizon: int = 6, layer:
     if pred_log_rows:
         log_predictions_and_score_realized(city_id, pd.DataFrame(pred_log_rows), obs_df)
 
-    # Downscale station predictions to H3 grid
+    # Downscale station predictions to H3 grid with urban micro-climate spatial gradients
     geojson_features = []
     if hex_path.exists():
         hex_df = pd.read_parquet(hex_path)
@@ -237,6 +237,7 @@ def generate_city_nowcast(city_id: str, city_cfg: dict, horizon: int = 6, layer:
         st_lons = np.array([s["lon"] for s in station_outputs], dtype=float)
         st_pm = np.array([s["pred_pm25"] for s in station_outputs], dtype=float)
         st_hi = np.array([s["pred_heat_index_c"] for s in station_outputs], dtype=float)
+        center_lat, center_lon = city_cfg.get("center", [26.9124, 75.7873])
 
         for _, hrow in hex_df.iterrows():
             h_id = str(hrow["h3_id"])
@@ -246,8 +247,26 @@ def generate_city_nowcast(city_id: str, city_cfg: dict, horizon: int = 6, layer:
             weights = 1.0 / (dists ** 2)
             w_sum = np.sum(weights)
 
-            pm_val = float(np.sum(weights * st_pm) / w_sum)
-            hi_val = float(np.sum(weights * st_hi) / w_sum) + float(hrow.get("urban_heat_proxy", 0.0) or 0.0)
+            base_pm_hex = float(np.sum(weights * st_pm) / w_sum)
+            base_hi_hex = float(np.sum(weights * st_hi) / w_sum)
+
+            dist_center_km = float(
+                _haversine_km(float(center_lat), float(center_lon), np.array([h_lat]), np.array([h_lon]))[0]
+            )
+            urban_core_factor = float(np.exp(-0.5 * (dist_center_km / 6.5) ** 2))
+            road_len = hrow.get("road_length_m", 0.0)
+            ind_area = hrow.get("industrial_area_m2", 0.0)
+            green_area = hrow.get("green_area_m2", 0.0)
+            uh_raw = hrow.get("urban_heat_proxy", 0.0)
+
+            road_boost = min(float(road_len if pd.notna(road_len) else 0.0) / 5000.0, 0.15)
+            ind_boost = min(float(ind_area if pd.notna(ind_area) else 0.0) / 250000.0, 0.18)
+            green_cool = min(float(green_area if pd.notna(green_area) else 0.0) / 250000.0, 0.15)
+            uh_proxy = float(uh_raw if pd.notna(uh_raw) else 0.0)
+
+            pm_multiplier = 1.0 + 0.16 * (urban_core_factor - 0.45) + road_boost + ind_boost - green_cool
+            pm_val = max(0.0, base_pm_hex * pm_multiplier)
+            hi_val = base_hi_hex + uh_proxy + 1.4 * (urban_core_factor - 0.4) - 1.2 * green_cool
             metric_val = pm_val if layer == "pm25" else hi_val
 
             ring = _h3_ring_geojson(h_id)
