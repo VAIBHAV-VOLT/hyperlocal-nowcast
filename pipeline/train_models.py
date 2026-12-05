@@ -219,10 +219,13 @@ def main():
         weights = np.where(tr["pm25"] >= 100.0, 2.5, 1.0) * np.where(tr["diwali_impulse"] > 0.2, 1.5, 1.0)
 
         m_pm = lgb.LGBMRegressor(
-            n_estimators=350,
+            n_estimators=300,
             learning_rate=0.03,
-            num_leaves=31,
-            subsample_for_bin=50000,
+            num_leaves=23,
+            min_child_samples=30,
+            subsample=0.8,
+            subsample_freq=1,
+            colsample_bytree=0.8,
             random_state=42,
             n_jobs=-1,
             verbose=-1,

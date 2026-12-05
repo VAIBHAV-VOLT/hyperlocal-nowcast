@@ -2,19 +2,19 @@
   "jaipur": {
     "city_id": "jaipur",
     "name": "Jaipur",
-    "state": "Rajasthan",
-    "country": "India",
-    "center": [
-      26.9124,
-      75.7873
-    ],
-    "bbox": [
-      75.68,
-      26.75,
-      75.92,
-      27.05
-    ],
+    "center": [26.9124, 75.7873],
+    "bbox": [75.65, 26.78, 75.95, 27.05],
+    "zoom": 11,
     "h3_resolution": 8,
-    "active": true
+    "search_radius_km": 20
+  },
+  "udaipur": {
+    "city_id": "udaipur",
+    "name": "Udaipur",
+    "center": [24.5854, 73.7125],
+    "bbox": [73.62, 24.50, 73.80, 24.66],
+    "zoom": 12,
+    "h3_resolution": 8,
+    "search_radius_km": 15
   }
 }
