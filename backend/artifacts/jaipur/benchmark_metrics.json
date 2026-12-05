@@ -1,0 +1,23 @@
+{
+  "+6h": {
+    "pm25_rmse": 44.22,
+    "pm25_mae": 23.71,
+    "spike_f1_100": 0.554,
+    "heat_index_rmse_c": 1.61,
+    "test_rows": 4665
+  },
+  "+12h": {
+    "pm25_rmse": 43.94,
+    "pm25_mae": 25.63,
+    "spike_f1_100": 0.572,
+    "heat_index_rmse_c": 2.07,
+    "test_rows": 4566
+  },
+  "+24h": {
+    "pm25_rmse": 41.72,
+    "pm25_mae": 23.47,
+    "spike_f1_100": 0.554,
+    "heat_index_rmse_c": 1.2,
+    "test_rows": 4482
+  }
+}
